@@ -2,6 +2,7 @@
 import logging
 from urllib.parse import urljoin
 
+from arroba.did import HANDLE_RE
 from cachetools import cachedmethod, LRUCache
 from cachetools.keys import hashkey
 from flask import Flask, render_template, request
@@ -170,7 +171,10 @@ def feed():
         flask_util.error(f'Expected integer feed_id; got {feed_id}')
 
     if not (feed := Feed.get_by_id(int(feed_id))):
-        flask_util.error(f'Feed {feed_id} not found')
+        flask_util.error(f'Feed {feed_id} not found', status=404)
+
+    if not HANDLE_RE.fullmatch(feed.handle):
+        flask_util.error(f"Feed {feed_id} has invalid handle {feed.handle}", status=404)
 
     client = feed.bluesky(feed.session.get('did'))
     activities = []
@@ -224,6 +228,8 @@ def feed():
 def generate():
     handle = flask_util.get_required_param('handle').strip().lower()
     password = flask_util.get_required_param('password').strip()
+    if not HANDLE_RE.fullmatch(handle):
+        return render_template('index.html', error=f"{handle} isn't a valid Bluesky handle"), 400
 
     feed = Feed.query(Feed.handle == handle, Feed.password == password).get()
     if not feed:

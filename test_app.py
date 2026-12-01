@@ -221,7 +221,20 @@ class BlueskyAtomTest(unittest.TestCase, Asserts):
 
     def test_feed_not_found(self):
         resp = self.client.get('/feed?feed_id=9999')
+        self.assertEqual(404, resp.status_code)
+
+    def test_feed_invalid_handle(self):
+        Feed(id=456, handle='alice@example.com', password='passwurd').put()
+        resp = self.client.get('/feed?feed_id=456')
+        self.assertEqual(404, resp.status_code)
+
+    def test_generate_invalid_handle(self):
+        resp = self.client.post('/generate', data={
+            'handle': 'alice@example.com',
+            'password': 'passwurd',
+        })
         self.assertEqual(400, resp.status_code)
+        self.assertIsNone(Feed.query(Feed.handle == 'alice@example.com').get())
 
     @patch.object(util.session, 'get', return_value=requests_response({
       'feed': [REPLY_BSKY_FEED_VIEW_POST, REPOST_BSKY_FEED_VIEW_POST],
