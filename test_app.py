@@ -168,7 +168,7 @@ class BlueskyAtomTest(unittest.TestCase, Asserts):
             'grant_types': ['authorization_code', 'refresh_token'],
             'redirect_uris': ['http://localhost/oauth/bluesky/callback'],
             'response_types': ['code'],
-            'scope': 'atproto transition:generic',
+            'scope': 'atproto',
             'token_endpoint_auth_method': 'none',
         }, resp.get_json())
 
