@@ -59,7 +59,7 @@ class Feed(ndb.Model):
                   key=lambda self, did: hashkey(self.handle or did, self.password))
     def bluesky(self, did):
         def store_session(session):
-            logging.info(f'Storing Bluesky session for {self.handle}: {session}')
+            logging.info(f'Storing Bluesky session for {self.handle}: {util.redact(session)}')
             self.session = session
             self.put()
 
