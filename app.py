@@ -10,6 +10,7 @@ import flask_gae_static
 from google.cloud import ndb
 from granary import as1, atom
 from granary.bluesky import Bluesky, to_as1
+from markupsafe import Markup
 import oauth_dropins.bluesky
 from oauth_dropins.bluesky import BlueskyAuth
 from requests.exceptions import HTTPError
@@ -147,12 +148,12 @@ def get_bool_param(name):
 def home():
     html = BlueskyStart.button_html('/oauth/bluesky/start',
                                     image_prefix='/oauth_dropins_static/',
-                                    form_extra="""\
+                                    form_extra=Markup("""\
 <input type="checkbox" id="replies" name="replies" checked="checked" />
 <label for="replies">Include replies</label>&nbsp;&nbsp;
 <input type="checkbox" id="reposts" name="reposts" checked="checked" />
 <label for="reposts">Include reposts</label>&nbsp;&nbsp;
-""")
+"""))
     return render_template('index.html', bluesky_button=html)
 
 
@@ -198,12 +199,15 @@ def feed():
             obj = to_as1(notif['record'], uri=notif['uri'],
                          repo_did=author['did'],
                          repo_handle=author.get('handle'))
-            if not obj or notif['uri'] in seen_ids:
+            # Bluesky.get_activities converts ids to tag URIs, so match that here
+            id = client.tag_uri(notif['uri'])
+            if not obj or id in seen_ids:
                 continue
+            obj['id'] = id
             author_as1 = to_as1(author, type='app.bsky.actor.defs#profileView')
             obj['author'] = author_as1
             activities.append({
-                'id': obj.get('id'),
+                'id': id,
                 'verb': 'post',
                 'actor': author_as1,
                 'object': obj,

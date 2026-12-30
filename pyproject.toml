@@ -11,6 +11,7 @@ requires-python = '>=3.14,<3.15'
 app = [
     # our own packages, used at head via the editable local checkouts in
     # [tool.uv.sources]; the deploy-time git refs are in requirements.txt
+    'arroba',
     'flask-gae-static',
     'granary[bluesky]',
     'oauth-dropins[bluesky]',
@@ -22,12 +23,13 @@ app = [
     'google-cloud-ndb>=2.5.0',
     'gunicorn>=26.0.0',
     'lxml>=6.0',
+    'markupsafe>=2.1',
     'requests>=2.22',
     'ujson>=6.0.0',
+    'werkzeug>=3.0.0',
 ]
 tests = [
     'requests-oauth2client>=1.8.0',
-    'werkzeug>=3.0.0',
 ]
 
 [tool.uv]
@@ -40,7 +42,7 @@ carbox =            { editable = true, path = "../carbox" }
 flask-gae-static =  { editable = true, path = "../flask-gae-static" }
 granary =           { editable = true, path = '../granary' }
 lexrpc =            { editable = true, path = "../lexrpc" }
-mf2util =           { editable = true, path = "../mf2util" }
+# mf2util =           { editable = true, path = "../mf2util" }
 oauth-dropins =     { editable = true, path = "../oauth-dropins" }
 pywebutil =         { editable = true, path = "../webutil" }
 secp256k1 =         { editable = true, path = "../secp256k1-py" }

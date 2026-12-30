@@ -91,7 +91,7 @@ ATOM = """\
  <name>Alice</name>
 </author>
     <activity:object-type>http://activitystrea.ms/schema/1.0/note</activity:object-type>
-  <id>at://did:al:ice/app.bsky.feed.post/tid</id>
+  <id>tag:bsky.app:at://did:al:ice/app.bsky.feed.post/tid</id>
   <title>My original post</title>
   <content type="html"><![CDATA[
 My original post
@@ -256,6 +256,21 @@ class BlueskyAtomTest(unittest.TestCase, Asserts):
         body = resp.get_data(as_text=True)
         self.assertIn(POST_FEED_VIEW_BSKY['post']['record']['text'], body)
         self.assertIn(MENTION_NOTIF_BSKY['record']['text'], body)
+        self.assertIn('<id>tag:bsky.app:at://did:pl:bob/app.bsky.feed.post/notif-tid</id>', body)
+
+    @patch.object(util.session, 'get', side_effect=[
+      requests_response({'feed': [POST_FEED_VIEW_BSKY]}),
+      requests_response({'notifications': [{
+        **MENTION_NOTIF_BSKY,
+        'uri': POST_FEED_VIEW_BSKY['post']['uri'],
+      }]}),
+    ])
+    def test_feed_with_notifications_dedupes_timeline_posts(self, mock_get):
+        resp = self.client.get('/feed?feed_id=123&notifications=true')
+        self.assertEqual(200, resp.status_code)
+        body = resp.get_data(as_text=True)
+        self.assertIn(POST_FEED_VIEW_BSKY['post']['record']['text'], body)
+        self.assertNotIn(MENTION_NOTIF_BSKY['record']['text'], body)
 
     @patch.object(OAuthStart, 'redirect_url', return_value='https://pds.com/auth')
     def test_redirect_url_state_includes_notifications(self, mock_redirect_url):
